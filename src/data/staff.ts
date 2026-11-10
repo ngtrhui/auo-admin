@@ -113,7 +113,7 @@ export const EMPTY_STAFF_FORM: StaffForm = {
   phone: "",
   gender: "",
   dateOfBirth: "",
-  role: "ADMIN",
+  role: "STAFF",
   position: "",
   hireDate: "",
 };

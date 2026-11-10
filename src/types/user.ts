@@ -1,5 +1,5 @@
 /** Danh sách role hợp lệ — dùng cho runtime (proxy, middleware) và suy ra type. */
-export const USER_ROLES = ["ADMIN"] as const;
+export const USER_ROLES = ["ADMIN", "STAFF"] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
 
