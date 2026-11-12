@@ -8,17 +8,20 @@ import type { StaffMember } from "./staff.types";
 interface StaffTableProps {
   staff: StaffMember[];
   onView: (staff: StaffMember) => void;
+  onEdit: (staff: StaffMember) => void;
   onToggleStatus: (staff: StaffMember) => void;
 }
 
 export default function StaffTable({
   staff,
   onView,
+  onEdit,
   onToggleStatus,
 }: StaffTableProps) {
   const columns = useStaffColumns({
     staff,
     onView,
+    onEdit,
     onToggleStatus,
   });
 

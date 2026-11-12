@@ -1,5 +1,3 @@
-import type { UserRole } from "./user";
-
 export type StaffStatus = "active" | "inactive";
 export type StatusFilter = "all" | StaffStatus;
 
@@ -12,7 +10,6 @@ export type StaffMember = {
   phone: string;
   gender: string;
   dateOfBirth: string;
-  role: UserRole;
   status: StaffStatus;
   position: string;
   hireDate: string;
@@ -29,9 +26,21 @@ export type StaffForm = Pick<
   | "phone"
   | "gender"
   | "dateOfBirth"
-  | "role"
   | "position"
   | "hireDate"
 > & {
   password: string;
 };
+
+export type StaffEditableFields = Pick<
+  StaffMember,
+  | "employeeCode"
+  | "fullName"
+  | "email"
+  | "phone"
+  | "gender"
+  | "dateOfBirth"
+  | "position"
+  | "hireDate"
+  | "resignationDate"
+>;

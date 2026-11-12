@@ -5,7 +5,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { showToast } from "@/components/ui/Toaster";
 
 import ListPageLayout from "@/components/list/ListPageLayout";
-import StaffCreateDialog from "@/components/modules/staff/StaffCreateDialog";
+import StaffCreateDialog from "@/components/modules/staff/StaffDialog";
 import StaffProfileDialog from "@/components/modules/staff/StaffProfileDialog";
 import StaffStatusDialog from "@/components/modules/staff/StaffStatusDialog";
 import StaffListFilters from "@/components/modules/staff/StaffListFilters";
@@ -17,6 +17,7 @@ import { EMPTY_STAFF_FORM, getTodayDate, INITIAL_STAFF } from "@/data/staff";
 import { useClientPagination } from "@/hooks/list/useClientPagination";
 import type {
   StaffForm,
+  StaffEditableFields,
   StaffMember,
   StaffStatus,
   StatusFilter,
@@ -30,6 +31,7 @@ export default function StaffManagement() {
   const [pageSize, setPageSize] = useState(10);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [form, setForm] = useState<StaffForm>(EMPTY_STAFF_FORM);
+  const [staffToEdit, setStaffToEdit] = useState<StaffMember | null>(null);
   const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
   const [staffToToggle, setStaffToToggle] = useState<StaffMember | null>(null);
 
@@ -71,6 +73,31 @@ export default function StaffManagement() {
   const handleCreateStaff = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    if (staffToEdit) {
+      if (!form.dateOfBirth || !form.hireDate) {
+        showToast("error", "Vui lòng nhập ngày sinh và ngày vào làm.");
+        return;
+      }
+
+      const saved = handleUpdateStaff(staffToEdit.id, {
+        employeeCode: form.employeeCode,
+        fullName: form.fullName,
+        email: form.email,
+        phone: form.phone,
+        gender: form.gender,
+        dateOfBirth: form.dateOfBirth,
+        position: form.position,
+        hireDate: form.hireDate,
+        resignationDate: staffToEdit.resignationDate,
+      });
+      if (saved) {
+        setIsCreateOpen(false);
+        setStaffToEdit(null);
+        setForm(EMPTY_STAFF_FORM);
+      }
+      return;
+    }
+
     const email = form.email.trim().toLocaleLowerCase("vi");
     if (
       staff.some((member) => member.email.toLocaleLowerCase("vi") === email)
@@ -108,7 +135,6 @@ export default function StaffManagement() {
       gender: form.gender,
       dateOfBirth: form.dateOfBirth,
       position: form.position.trim(),
-      role: form.role,
       status: "active",
       hireDate: form.hireDate,
       resignationDate: null,
@@ -144,6 +170,86 @@ export default function StaffManagement() {
         : "Đã vô hiệu hóa tài khoản trong danh sách mẫu.",
     );
     setStaffToToggle(null);
+  };
+
+  const handleUpdateStaff = (staffId: number, updates: StaffEditableFields) => {
+    const email = updates.email.trim().toLocaleLowerCase("vi");
+    if (
+      staff.some(
+        (member) =>
+          member.id !== staffId &&
+          member.email.toLocaleLowerCase("vi") === email,
+      )
+    ) {
+      showToast(
+        "error",
+        "Email này đã được sử dụng cho một tài khoản nhân viên.",
+      );
+      return false;
+    }
+
+    const employeeCode = updates.employeeCode.trim();
+    if (
+      staff.some(
+        (member) =>
+          member.id !== staffId &&
+          member.employeeCode.toLocaleLowerCase("vi") ===
+            employeeCode.toLocaleLowerCase("vi"),
+      )
+    ) {
+      showToast("error", "Mã nhân viên này đã được sử dụng.");
+      return false;
+    }
+
+    const currentStaff = staff.find((member) => member.id === staffId);
+    if (!currentStaff) {
+      showToast("error", "Không tìm thấy nhân viên cần cập nhật.");
+      return false;
+    }
+
+    const updatedStaff: StaffMember = {
+      ...currentStaff,
+      ...updates,
+      employeeCode,
+      fullName: updates.fullName.trim(),
+      email,
+      phone: updates.phone.trim(),
+      position: updates.position.trim(),
+      updatedAt: getTodayDate(),
+    };
+
+    setStaff((currentStaff) =>
+      currentStaff.map((member) =>
+        member.id === staffId ? updatedStaff : member,
+      ),
+    );
+    setSelectedStaff((current) =>
+      current?.id === staffId ? updatedStaff : current,
+    );
+    showToast("success", "Đã cập nhật thông tin người dùng staff.");
+    return true;
+  };
+
+  const handleEditStaff = (member: StaffMember) => {
+    setStaffToEdit(member);
+    setForm({
+      employeeCode: member.employeeCode,
+      fullName: member.fullName,
+      email: member.email,
+      password: "",
+      phone: member.phone,
+      gender: member.gender,
+      dateOfBirth: member.dateOfBirth,
+      position: member.position,
+      hireDate: member.hireDate,
+    });
+    setIsCreateOpen(true);
+  };
+
+  const handleCloseStaffForm = () => {
+    setIsCreateOpen(false);
+    setStaffToEdit(null);
+    setForm(EMPTY_STAFF_FORM);
   };
 
   return (
@@ -186,6 +292,7 @@ export default function StaffManagement() {
           <StaffTable
             staff={pageItems}
             onView={setSelectedStaff}
+            onEdit={handleEditStaff}
             onToggleStatus={setStaffToToggle}
           />
         }
@@ -205,12 +312,14 @@ export default function StaffManagement() {
       />
       <StaffCreateDialog
         open={isCreateOpen}
+        isEditing={staffToEdit !== null}
         form={form}
         setForm={setForm}
-        onClose={() => setIsCreateOpen(false)}
+        onClose={handleCloseStaffForm}
         onSubmit={handleCreateStaff}
       />
       <StaffProfileDialog
+        key={selectedStaff?.id ?? "closed"}
         staff={selectedStaff}
         onClose={() => setSelectedStaff(null)}
       />

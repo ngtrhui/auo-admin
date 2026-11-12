@@ -13,6 +13,7 @@ import type { StaffForm } from "./staff.types";
 
 type StaffCreateDialogProps = {
   open: boolean;
+  isEditing: boolean;
   form: StaffForm;
   setForm: Dispatch<SetStateAction<StaffForm>>;
   onClose: () => void;
@@ -21,6 +22,7 @@ type StaffCreateDialogProps = {
 
 export default function StaffCreateDialog({
   open,
+  isEditing,
   form,
   setForm,
   onClose,
@@ -30,7 +32,7 @@ export default function StaffCreateDialog({
     <Modal
       open={open}
       onClose={onClose}
-      title="Thêm nhân viên"
+      title={isEditing ? "Chỉnh sửa nhân viên" : "Thêm nhân viên"}
       maxWidth="600px"
       className="w-full"
       contentClassName="max-h-[70vh] overflow-y-auto"
@@ -39,18 +41,18 @@ export default function StaffCreateDialog({
           <Button variant="outline" onClick={onClose}>
             Hủy
           </Button>
-          <Button type="submit" form="create-staff-form">
-            Thêm nhân viên
+          <Button type="submit" form="staff-form">
+            {isEditing ? "Lưu thay đổi" : "Thêm nhân viên"}
           </Button>
         </>
       }
     >
       <form
-        id="create-staff-form"
+        id="staff-form"
         onSubmit={onSubmit}
         className="space-y-4 px-5 py-5 sm:px-7"
       >
-        <FormField label="Mã nhân viên" required>
+        <FormField label="Mã nhân viên">
           <Input
             required
             value={form.employeeCode}
@@ -83,7 +85,7 @@ export default function StaffCreateDialog({
         </FormField>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Email" required>
+          <FormField label="Email">
             <Input
               required
               type="email"
@@ -155,7 +157,7 @@ export default function StaffCreateDialog({
               popoverZIndex={110}
             />
           </FormField>
-          <FormField label="Ngày sinh" required>
+          <FormField label="Ngày sinh">
             <DatePickerField
               label=""
               placeholder="Chọn ngày sinh"
@@ -171,25 +173,20 @@ export default function StaffCreateDialog({
           </FormField>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Ngày vào làm" required>
-            <DatePickerField
-              label=""
-              placeholder="Chọn ngày vào làm"
-              value={form.hireDate}
-              onChange={(hireDate) =>
-                setForm((current) => ({
-                  ...current,
-                  hireDate,
-                }))
-              }
-              className="h-10 w-full "
-            />
-          </FormField>
-          <FormField label="Vai trò tài khoản" required>
-            <Input readOnly value={form.role} className="h-10 w-full " />
-          </FormField>
-        </div>
+        <FormField label="Ngày vào làm" required>
+          <DatePickerField
+            label=""
+            placeholder="Chọn ngày vào làm"
+            value={form.hireDate}
+            onChange={(hireDate) =>
+              setForm((current) => ({
+                ...current,
+                hireDate,
+              }))
+            }
+            className="h-10 w-full "
+          />
+        </FormField>
       </form>
     </Modal>
   );

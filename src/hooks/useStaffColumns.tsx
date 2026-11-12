@@ -1,6 +1,6 @@
 "use client";
 
-import { FiUserCheck, FiUserX } from "react-icons/fi";
+import { FiEdit2, FiUserCheck, FiUserX } from "react-icons/fi";
 
 import type { ColumnDef } from "@/components/ui/table.types";
 import { createColumnHelper } from "@/hooks/list/createColumnHelper";
@@ -17,6 +17,7 @@ import type { StaffMember } from "@/types/staff";
 interface UseStaffColumnsParams {
   staff: StaffMember[];
   onView: (staff: StaffMember) => void;
+  onEdit: (staff: StaffMember) => void;
   onToggleStatus: (staff: StaffMember) => void;
 }
 
@@ -25,6 +26,7 @@ const col = createColumnHelper<StaffMember>();
 export function useStaffColumns({
   staff,
   onView,
+  onEdit,
   onToggleStatus,
 }: UseStaffColumnsParams): ColumnDef<StaffMember>[] {
   return useListColumns(
@@ -54,7 +56,7 @@ export function useStaffColumns({
                 <button
                   type="button"
                   onClick={() => onView(member)}
-                  className="max-w-full cursor-pointer truncate text-left text-sm font-semibold text-black hover:text-primary hover:underline"
+                  className="max-w-full cursor-pointer truncate text-left text-sm font-semibold text-black hover:text-primary "
                 >
                   {member.fullName}
                 </button>
@@ -122,7 +124,7 @@ export function useStaffColumns({
 
       col.display("actions", {
         label: "Thao tác",
-        width: 120,
+        width: 160,
         align: "right",
         render: (member) => {
           const isActive = member.status === "active";
@@ -132,6 +134,16 @@ export function useStaffColumns({
               <Button
                 type="button"
                 variant="outline"
+                onClick={() => onEdit(member)}
+                aria-label={`Chỉnh sửa thông tin ${member.fullName}`}
+                title="Chỉnh sửa thông tin người dùng staff"
+                className="inline-flex size-9  rounded-lg text-gray transition "
+              >
+                <FiEdit2 className="size-4" aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                variant={isActive ? "danger" : "green"}
                 onClick={() => onToggleStatus(member)}
                 aria-label={
                   isActive
@@ -141,12 +153,7 @@ export function useStaffColumns({
                 title={
                   isActive ? "Vô hiệu hóa tài khoản" : "Kích hoạt tài khoản"
                 }
-                className={cn(
-                  "inline-flex size-9 items-center justify-center rounded-lg text-gray transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  isActive
-                    ? "hover:bg-[#FFF0ED] hover:text-[#C86F5E]"
-                    : "hover:bg-[#E8F5EF] hover:text-[#32845A]",
-                )}
+                className="inline-flex size-9 transition focus-visible:outline-none "
               >
                 {isActive ? (
                   <FiUserX className="size-4" aria-hidden />
@@ -159,6 +166,6 @@ export function useStaffColumns({
         },
       }),
     ],
-    [staff, onView, onToggleStatus],
+    [staff, onView, onEdit, onToggleStatus],
   );
 }
