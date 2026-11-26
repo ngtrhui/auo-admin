@@ -1,15 +1,13 @@
 "use client";
 
 import ListPageLayout from "@/components/list/ListPageLayout";
-import StaffCreateDialog from "@/components/modules/staff/StaffDialog";
-import StaffProfileDialog from "@/components/modules/staff/StaffProfileDialog";
-import StaffStatusDialog from "@/components/modules/staff/StaffStatusDialog";
+import StaffModal from "@/components/modules/staff/StaffModal";
+
 import StaffListFilters from "@/components/modules/staff/StaffListFilters";
 import StaffTable from "@/components/modules/staff/StaffTable";
-import StaffStatusTabs from "@/components/modules/staff/StaffStatusTabs";
-import StaffPageHeader from "@/components/modules/staff/StaffPageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { useStaffManagement } from "@/hooks/useStaffManagement";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 export default function StaffManagement() {
   const {
@@ -19,24 +17,23 @@ export default function StaffManagement() {
     handleCloseStaffForm,
     handleCreateStaff,
     handleEditStaff,
+    handleRefreshStaff,
     handleToggleStatus,
     inactiveCount,
     isCreateOpen,
     pageItems,
     pageSize,
     search,
-    selectedStaff,
     setCurrentPage,
     setForm,
     setIsCreateOpen,
     setPageSize,
     setSearch,
-    setSelectedStaff,
     setStaffToToggle,
-    setStatusFilter,
     staff,
     staffToEdit,
     staffToToggle,
+    setStatusFilter,
     statusFilter,
     totalItems,
     totalPages,
@@ -45,43 +42,28 @@ export default function StaffManagement() {
   return (
     <>
       <ListPageLayout
-        header={
-          <StaffPageHeader
+        filters={
+          <StaffListFilters
+            search={search}
+            onRefresh={handleRefreshStaff}
+            statusFilter={statusFilter}
+            onStatusFilterChange={(value) => {
+              setStatusFilter(value);
+              setCurrentPage(1);
+            }}
+            onSearchChange={(value) => {
+              setSearch(value);
+              setCurrentPage(1);
+            }}
             total={staff.length}
-            active={activeCount}
-            inactive={inactiveCount}
+            activeCount={activeCount}
+            inactiveCount={inactiveCount}
             onCreate={() => setIsCreateOpen(true)}
           />
-        }
-        filters={
-          <div className="flex items-center justify-between">
-            <div className="shrink-0">
-              <StaffStatusTabs
-                statusFilter={statusFilter}
-                onStatusFilterChange={(value) => {
-                  setStatusFilter(value);
-                  setCurrentPage(1);
-                }}
-                total={staff.length}
-                activeCount={activeCount}
-                inactiveCount={inactiveCount}
-              />
-            </div>
-            <div className="shrink-0">
-              <StaffListFilters
-                search={search}
-                onSearchChange={(value) => {
-                  setSearch(value);
-                  setCurrentPage(1);
-                }}
-              />
-            </div>
-          </div>
         }
         table={
           <StaffTable
             staff={pageItems}
-            onView={setSelectedStaff}
             onEdit={handleEditStaff}
             onToggleStatus={setStaffToToggle}
           />
@@ -100,7 +82,7 @@ export default function StaffManagement() {
           />
         }
       />
-      <StaffCreateDialog
+      <StaffModal
         open={isCreateOpen}
         isEditing={staffToEdit !== null}
         form={form}
@@ -108,15 +90,27 @@ export default function StaffManagement() {
         onClose={handleCloseStaffForm}
         onSubmit={handleCreateStaff}
       />
-      <StaffProfileDialog
-        key={selectedStaff?.id ?? "closed"}
-        staff={selectedStaff}
-        onClose={() => setSelectedStaff(null)}
-      />
-      <StaffStatusDialog
-        staff={staffToToggle}
+      <ConfirmDialog
+        open={staffToToggle !== null}
+        title={
+          staffToToggle?.status === "active"
+            ? "Vô hiệu hóa tài khoản?"
+            : "Kích hoạt tài khoản?"
+        }
+        message={
+          staffToToggle?.status === "active"
+            ? `Tài khoản của ${staffToToggle?.fullName ?? ""} sẽ không thể đăng nhập sau khi vô hiệu hóa.`
+            : `Tài khoản của ${staffToToggle?.fullName ?? ""} sẽ được phép đăng nhập trở lại.`
+        }
+        confirmText={
+          staffToToggle?.status === "active" ? "Vô hiệu hóa" : "Kích hoạt"
+        }
+        confirmVariant={
+          staffToToggle?.status === "active" ? "danger" : "primary"
+        }
         onConfirm={handleToggleStatus}
         onCancel={() => setStaffToToggle(null)}
+        className="w-[28rem] max-w-[90vw]"
       />
     </>
   );

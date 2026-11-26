@@ -1,22 +1,15 @@
 "use client";
 
-import { FiEdit2, FiUserCheck, FiUserX } from "react-icons/fi";
-
 import type { ColumnDef } from "@/components/ui/table.types";
 import { createColumnHelper } from "@/hooks/list/createColumnHelper";
 import { useListColumns } from "@/hooks/list/useListColumns";
-import { Button } from "@/components/ui/Button";
-import {
-  formatStaffDate,
-  getStaffInitials,
-  STAFF_STATUS_LABELS,
-} from "@/data/staff";
+import { formatStaffDate, STAFF_STATUS_LABELS } from "@/data/staff";
 import { cn } from "@/utils/classNames";
 import type { StaffMember } from "@/types/staff";
+import StaffActionsMenu from "@/components/modules/staff/StaffActionsMenu";
 
 interface UseStaffColumnsParams {
   staff: StaffMember[];
-  onView: (staff: StaffMember) => void;
   onEdit: (staff: StaffMember) => void;
   onToggleStatus: (staff: StaffMember) => void;
 }
@@ -25,7 +18,6 @@ const col = createColumnHelper<StaffMember>();
 
 export function useStaffColumns({
   staff,
-  onView,
   onEdit,
   onToggleStatus,
 }: UseStaffColumnsParams): ColumnDef<StaffMember>[] {
@@ -33,47 +25,21 @@ export function useStaffColumns({
     () => [
       col.display("name", {
         label: "Nhân viên",
-        width: 250,
+        width: 200,
         align: "left",
-        render: (member) => {
-          const index = staff.findIndex((item) => item.id === member.id);
-          const avatarClassName =
-            index % 3 === 0
-              ? "bg-[#F2E9E4] text-[#845F4E]"
-              : index % 3 === 1
-                ? "bg-[#E8EDF5] text-[#587094]"
-                : "bg-[#E8F1EA] text-[#55785C]";
-
-          return (
-            <div className="flex items-center gap-3">
-              <div
-                className={`flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${avatarClassName}`}
-                aria-hidden
-              >
-                {getStaffInitials(member.fullName)}
-              </div>
-              <div className="min-w-0">
-                <button
-                  type="button"
-                  onClick={() => onView(member)}
-                  className="max-w-full cursor-pointer truncate text-left text-sm font-semibold text-black hover:text-primary "
-                >
-                  {member.fullName}
-                </button>
-                <p className="mt-0.5 truncate text-xs text-gray">
-                  {member.email}
-                </p>
-              </div>
-            </div>
-          );
-        },
+        render: (member) => (
+          <div className="max-w-full truncate text-left text-sm font-semibold text-black">
+            {member.fullName}
+          </div>
+        ),
       }),
 
-      col.accessor("employeeCode", {
-        label: "Mã nhân viên",
+      col.accessor("phone", {
+        label: "Số điện thoại",
         width: 140,
-        render: (employeeCode) => (
-          <span className="text-sm font-medium text-black">{employeeCode}</span>
+        align: "center",
+        render: (phone) => (
+          <span className="text-sm font-medium text-black">{phone}</span>
         ),
       }),
 
@@ -98,14 +64,14 @@ export function useStaffColumns({
       col.display("status", {
         label: "Trạng thái",
         width: 180,
-        align: "left",
+        align: "center",
         render: (member) => {
           const isActive = member.status === "active";
 
           return (
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold",
                 isActive
                   ? "bg-[#EAF6EF] text-[#32845A]"
                   : "bg-[#F2F2F2] text-[#727272]",
@@ -124,48 +90,18 @@ export function useStaffColumns({
 
       col.display("actions", {
         label: "Thao tác",
-        width: 160,
-        align: "right",
-        render: (member) => {
-          const isActive = member.status === "active";
-
-          return (
-            <div className="flex items-center justify-center gap-1">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onEdit(member)}
-                aria-label={`Chỉnh sửa thông tin ${member.fullName}`}
-                title="Chỉnh sửa thông tin người dùng staff"
-                className="inline-flex size-9  rounded-lg text-gray transition "
-              >
-                <FiEdit2 className="size-4" aria-hidden />
-              </Button>
-              <Button
-                type="button"
-                variant={isActive ? "danger" : "green"}
-                onClick={() => onToggleStatus(member)}
-                aria-label={
-                  isActive
-                    ? `Vô hiệu hóa ${member.fullName}`
-                    : `Kích hoạt ${member.fullName}`
-                }
-                title={
-                  isActive ? "Vô hiệu hóa tài khoản" : "Kích hoạt tài khoản"
-                }
-                className="inline-flex size-9 transition focus-visible:outline-none "
-              >
-                {isActive ? (
-                  <FiUserX className="size-4" aria-hidden />
-                ) : (
-                  <FiUserCheck className="size-4" aria-hidden />
-                )}
-              </Button>
-            </div>
-          );
-        },
+        align: "center",
+        pinned: "right",
+        render: (row) => (
+          <StaffActionsMenu
+            user={row}
+            onEdit={onEdit}
+            onBlock={onToggleStatus}
+            onUnblock={onToggleStatus}
+          />
+        ),
       }),
     ],
-    [staff, onView, onEdit, onToggleStatus],
+    [staff, onEdit, onToggleStatus],
   );
 }

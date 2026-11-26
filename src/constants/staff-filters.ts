@@ -1,17 +1,17 @@
 
-import type { StatusFilter } from "@/components/modules/staff/staff.types";
+import type { StaffStatus } from "@/components/modules/staff/staff.types";
 
-export const STAFF_STATUS_TABS: {
+export const STAFF_STATUS_TABS: ReadonlyArray<{
+  id: 'all' | StaffStatus;
   label: string;
-  id: StatusFilter;
-}[] = [
-  { label: "Tất cả", id: "all" },
-  { label: "Đang hoạt động", id: "active" },
-  { label: "Đã vô hiệu hóa", id: "inactive" },
+}> = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'active', label: 'Hoạt động' },
+  { id: 'inactive', label: 'Đã vô hiệu hóa' },
 ];
 
-export const STAFF_STATUS_TAB_STATS_KEY = {
-  all: "total",
-  active: "active",
-  inactive: "inactive",
-} as const satisfies Record<StatusFilter, string>;
+// export const ADMIN_USER_ROLE_FILTER_OPTIONS = [
+//   { value: 'ALL', label: 'Tất cả vai trò' },
+//   { value: 'Candidate', label: 'Ứng viên' },
+//   { value: 'Employer', label: 'Nhà tuyển dụng' },
+// ] as const;

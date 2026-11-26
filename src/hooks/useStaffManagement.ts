@@ -236,6 +236,13 @@ export function useStaffManagement() {
     setIsCreateOpen(true);
   };
 
+  const handleRefreshStaff = () => {
+    setStaff(INITIAL_STAFF);
+    setSearch("");
+    setStatusFilter("all");
+    setCurrentPage(1);
+  };
+
   const handleCloseStaffForm = () => {
     setIsCreateOpen(false);
     setStaffToEdit(null);
@@ -249,6 +256,7 @@ export function useStaffManagement() {
     handleCloseStaffForm,
     handleCreateStaff,
     handleEditStaff,
+    handleRefreshStaff,
     handleToggleStatus,
     inactiveCount,
     isCreateOpen,

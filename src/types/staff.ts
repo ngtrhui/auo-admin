@@ -1,5 +1,6 @@
-export type StaffStatus = "active" | "inactive";
+
 export type StatusFilter = "all" | StaffStatus;
+export type StaffStatus = "active" | "inactive";
 
 export type StaffMember = {
   id: number;

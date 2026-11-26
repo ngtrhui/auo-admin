@@ -1,11 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  FiDollarSign,
-  FiPackage,
-  FiShoppingCart,
-} from "react-icons/fi";
+import { FiDollarSign, FiPackage, FiShoppingCart } from "react-icons/fi";
 
 import DashboardDateRangeFilter from "@/components/modules/dashboard/DashboardDateRangeFilter";
 import ChartCard from "@/components/ui/ChartCard";
@@ -95,7 +91,6 @@ const DashboardPage = () => {
       <ChartCard
         className="rounded-2xl border border-black/5 p-5 shadow-sm sm:p-6"
         title="Hoạt động kinh doanh"
-        description="Số đơn hàng mới, đơn hàng đã duyệt và đơn hàng đã hủy trong khoảng đã chọn."
         data={previewChart}
         seriesLabels={{
           users: "Đơn hàng mới",
