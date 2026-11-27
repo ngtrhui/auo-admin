@@ -107,39 +107,6 @@ export default function StaffModal({
           variant="standard"
         />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Select
-            label="Giới tính"
-            options={[
-              { value: "Nam", label: "Nam" },
-              { value: "Nữ", label: "Nữ" },
-            ]}
-            placeholder="Chọn giới tính"
-            value={form.gender}
-            onChange={(gender) =>
-              setForm((current) => ({
-                ...current,
-                gender,
-              }))
-            }
-            className="h-10"
-            popoverZIndex={110}
-          />
-
-          <DatePickerField
-            label="Ngày sinh"
-            placeholder="Chọn ngày sinh"
-            value={form.dateOfBirth}
-            onChange={(dateOfBirth) =>
-              setForm((current) => ({
-                ...current,
-                dateOfBirth,
-              }))
-            }
-            className="h-10 "
-          />
-        </div>
-
         <DatePickerField
           label="Ngày vào làm"
           placeholder="Chọn ngày vào làm"

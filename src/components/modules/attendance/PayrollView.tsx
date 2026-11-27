@@ -87,7 +87,6 @@ export default function PayrollView({
       key: "salary",
       label: <span className="block w-full text-right">Thành tiền</span>,
       align: "right",
-      cellClassName: "text-sm font-bold text-primary",
       render: ({ salary }) => formatCurrency(salary),
     },
   ];
@@ -140,7 +139,7 @@ export default function PayrollView({
       key: "amount",
       label: <span className="block w-full text-right">Đã thanh toán</span>,
       align: "right",
-      cellClassName: "font-bold text-primary",
+
       render: ({ amount }) => formatCurrency(amount),
     },
     {
@@ -192,7 +191,7 @@ export default function PayrollView({
       key: "amount",
       label: <span className="block w-full text-right">Thành tiền</span>,
       align: "right",
-      cellClassName: "font-bold text-primary",
+
       render: ({ amount }) => formatCurrency(amount),
     },
   ];

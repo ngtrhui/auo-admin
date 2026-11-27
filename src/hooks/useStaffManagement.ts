@@ -19,6 +19,8 @@ export function useStaffManagement() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [orderBy, setOrderBy] = useState<string>();
+  const [orderDirection, setOrderDirection] = useState<"asc" | "desc">("asc");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [form, setForm] = useState<StaffForm>(EMPTY_STAFF_FORM);
   const [staffToEdit, setStaffToEdit] = useState<StaffMember | null>(null);
@@ -54,11 +56,48 @@ export function useStaffManagement() {
     });
   }, [search, staff, statusFilter]);
 
+  const sortedStaff = useMemo(() => {
+    if (!orderBy) return filteredStaff;
+
+    const direction = orderDirection === "asc" ? 1 : -1;
+    return [...filteredStaff].sort((left, right) => {
+      switch (orderBy) {
+        case "name":
+          return (
+            left.fullName.localeCompare(right.fullName, "vi", {
+              sensitivity: "base",
+            }) * direction
+          );
+        case "hireDate":
+          return left.hireDate.localeCompare(right.hireDate) * direction;
+        case "resignationDate":
+          if (left.resignationDate === null) {
+            return right.resignationDate === null ? 0 : 1;
+          }
+          if (right.resignationDate === null) return -1;
+          return (
+            left.resignationDate.localeCompare(right.resignationDate) *
+            direction
+          );
+        default:
+          return 0;
+      }
+    });
+  }, [filteredStaff, orderBy, orderDirection]);
+
   const { pageItems, totalItems, totalPages } = useClientPagination(
-    filteredStaff,
+    sortedStaff,
     currentPage,
     pageSize,
   );
+
+  const handleOrderChange = (
+    nextOrderBy: string,
+    nextOrderDirection: "asc" | "desc",
+  ) => {
+    setOrderBy(nextOrderBy);
+    setOrderDirection(nextOrderDirection);
+  };
 
   const handleUpdateStaff = (staffId: number, updates: StaffEditableFields) => {
     const email = updates.email.trim().toLocaleLowerCase("vi");
@@ -256,10 +295,13 @@ export function useStaffManagement() {
     handleCloseStaffForm,
     handleCreateStaff,
     handleEditStaff,
+    handleOrderChange,
     handleRefreshStaff,
     handleToggleStatus,
     inactiveCount,
     isCreateOpen,
+    orderBy,
+    orderDirection,
     pageItems,
     pageSize,
     search,

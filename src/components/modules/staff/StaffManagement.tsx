@@ -17,11 +17,14 @@ export default function StaffManagement() {
     handleCloseStaffForm,
     handleCreateStaff,
     handleEditStaff,
+    handleOrderChange,
     handleRefreshStaff,
     handleToggleStatus,
     inactiveCount,
     isCreateOpen,
     pageItems,
+    orderBy,
+    orderDirection,
     pageSize,
     search,
     setCurrentPage,
@@ -64,6 +67,9 @@ export default function StaffManagement() {
         table={
           <StaffTable
             staff={pageItems}
+            orderBy={orderBy}
+            orderDirection={orderDirection}
+            onOrderChange={handleOrderChange}
             onEdit={handleEditStaff}
             onToggleStatus={setStaffToToggle}
           />

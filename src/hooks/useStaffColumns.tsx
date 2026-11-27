@@ -27,6 +27,7 @@ export function useStaffColumns({
         label: "Nhân viên",
         width: 200,
         align: "left",
+        orderable: true,
         render: (member) => (
           <div className="max-w-full truncate text-left text-sm font-semibold text-black">
             {member.fullName}
@@ -46,6 +47,7 @@ export function useStaffColumns({
       col.accessor("hireDate", {
         label: "Ngày vào làm",
         width: 135,
+        orderable: true,
         render: (hireDate) => (
           <span className="text-sm text-gray">{formatStaffDate(hireDate)}</span>
         ),
@@ -54,6 +56,7 @@ export function useStaffColumns({
       col.accessor("resignationDate", {
         label: "Ngày nghỉ việc",
         width: 145,
+        orderable: true,
         render: (resignationDate) => (
           <span className="text-sm text-gray">
             {formatStaffDate(resignationDate)}

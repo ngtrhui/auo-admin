@@ -7,12 +7,18 @@ import type { StaffMember } from "./staff.types";
 
 interface StaffTableProps {
   staff: StaffMember[];
+  orderBy?: string;
+  orderDirection?: "asc" | "desc";
+  onOrderChange: (orderBy: string, orderDirection: "asc" | "desc") => void;
   onEdit: (staff: StaffMember) => void;
   onToggleStatus: (staff: StaffMember) => void;
 }
 
 export default function StaffTable({
   staff,
+  orderBy,
+  orderDirection,
+  onOrderChange,
   onEdit,
   onToggleStatus,
 }: StaffTableProps) {
@@ -27,6 +33,9 @@ export default function StaffTable({
       <Table
         columns={columns}
         data={staff}
+        orderBy={orderBy}
+        orderDirection={orderDirection}
+        onOrderChange={onOrderChange}
         tableClassName="w-full"
         scrollContainerClassName="h-full"
       />

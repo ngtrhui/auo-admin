@@ -13,7 +13,6 @@ export interface ColumnDef<TData> {
   align?: 'left' | 'center' | 'right';
   width?: string | number;
   headerClassName?: string;
-  cellClassName?: string;
   /** Pin column to the left or right edge while horizontally scrolling. */
   pinned?: 'left' | 'right';
 }
@@ -30,8 +29,8 @@ export interface TableProps<TData> {
   trClassName?: string;
   getRowClassName?: (row: TData) => string;
   /**
-   * Bật vùng scroll nội bộ + header sticky.
-   * Truyền Tailwind (vd. `max-h-[500px]`, `h-[calc(100vh-16rem)]`).
+   * Enables internal scroll region with a sticky header.
+   * List pages should pass `h-full` so the table fills remaining viewport height.
    */
   scrollContainerClassName?: string;
   /** Class chung cho mọi `<th>` (merge với default sticky header). */
