@@ -1,30 +1,29 @@
 "use client";
 
-import { FiCalendar, FiClock, FiDollarSign } from "react-icons/fi";
+import { FiCalendar, FiDollarSign } from "react-icons/fi";
 import { cn } from "@/utils/classNames";
-import type { AttendanceTab } from "./attendance.types";
+import type { ManagementTab } from "./staff-scheduling.types";
 
 const tabs: {
-  id: AttendanceTab;
+  id: ManagementTab;
   label: string;
   icon: typeof FiCalendar;
 }[] = [
   { id: "schedule", label: "Lịch làm việc", icon: FiCalendar },
-  { id: "attendance", label: "Chấm công", icon: FiClock },
-  { id: "payroll", label: "Bảng lương", icon: FiDollarSign },
+  { id: "payroll", label: "Tính lương", icon: FiDollarSign },
 ];
 
-export default function AttendanceTabs({
+export default function SchedulePayrollTabs({
   activeTab,
   onChange,
 }: {
-  activeTab: AttendanceTab;
-  onChange: (tab: AttendanceTab) => void;
+  activeTab: ManagementTab;
+  onChange: (tab: ManagementTab) => void;
 }) {
   return (
     <div
       className="flex gap-x-6 overflow-x-auto whitespace-nowrap border-b border-gray/20 px-4 sm:px-6"
-      aria-label="Quản lý chấm công"
+      aria-label="Xếp lịch và tính lương"
     >
       {tabs.map(({ id, label, icon: Icon }) => (
         <button

@@ -1,6 +1,6 @@
 import type { StaffMember } from "@/types/staff";
 
-export type AttendanceTab = "schedule" | "attendance" | "payroll";
+export type ManagementTab = "schedule" | "payroll";
 
 export type ShiftLabel = "Ca sáng" | "Ca chiều" | "Ca tối";
 
@@ -14,14 +14,6 @@ export type Shift = {
 };
 
 export type ShiftDraft = Omit<Shift, "id">;
-
-export type AttendanceRecord = {
-  id: string;
-  staffId: number;
-  date: string;
-  checkIn: string;
-  checkOut: string | null;
-};
 
 export type PayrollCalculationLine = {
   staffId: number;

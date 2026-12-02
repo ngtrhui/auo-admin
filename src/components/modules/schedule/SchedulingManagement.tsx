@@ -2,16 +2,15 @@
 
 import ListPageLayout from "@/components/list/ListPageLayout";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import { useAttendanceManagement } from "@/hooks/useAttendanceManagement";
-import AttendanceListFilters from "./AttendanceListFilters";
-import AttendanceTabs from "./AttendanceTabs";
+import { useStaffScheduling } from "@/hooks/useStaffScheduling";
+import ScheduleFilters from "./ScheduleFilters";
+import SchedulePayrollTabs from "./SchedulePayrollTabs";
 import ScheduleView from "./ScheduleView";
-import AttendanceView from "./AttendanceView";
 import PayrollView from "./PayrollView";
 import ShiftEditor from "./ShiftEditor";
-import { formatCurrency } from "./attendance.utils";
+import { formatCurrency } from "./staff-scheduling.utils";
 
-export default function AttendanceManagement() {
+export default function StaffSchedulingManagement() {
   const {
     activeStaff,
     activeTab,
@@ -20,8 +19,6 @@ export default function AttendanceManagement() {
     setSearch,
     weekDays,
     weekShifts,
-    todaysShifts,
-    todaysRecords,
     filteredStaff,
     rates,
     setRates,
@@ -32,26 +29,25 @@ export default function AttendanceManagement() {
     paymentHistory,
     isConfirmPaymentOpen,
     setIsConfirmPaymentOpen,
-    unpaidRecords,
+    unpaidShifts,
     unpaidPayroll,
     openShiftEditor,
     saveShift,
     deleteShift,
-    saveAttendance,
     confirmPayrollPayment,
     exportPayroll,
     handleRefresh,
     moveWeek,
     setWeekOffset,
     getWeekOffsetForDate,
-  } = useAttendanceManagement();
+  } = useStaffScheduling();
 
   return (
     <>
       <ListPageLayout
         filters={
           <>
-            <AttendanceListFilters
+            <ScheduleFilters
               search={search}
               onSearchChange={setSearch}
               onRefresh={handleRefresh}
@@ -63,7 +59,7 @@ export default function AttendanceManagement() {
                 setWeekOffset(getWeekOffsetForDate(value))
               }
             />
-            <AttendanceTabs activeTab={activeTab} onChange={setActiveTab} />
+            <SchedulePayrollTabs activeTab={activeTab} onChange={setActiveTab} />
           </>
         }
         table={
@@ -76,18 +72,10 @@ export default function AttendanceManagement() {
                 onEdit={openShiftEditor}
               />
             )}
-            {activeTab === "attendance" && (
-              <AttendanceView
-                staff={filteredStaff}
-                shifts={todaysShifts}
-                records={todaysRecords}
-                onSave={saveAttendance}
-              />
-            )}
             {activeTab === "payroll" && (
               <PayrollView
                 staff={filteredStaff}
-                records={unpaidRecords}
+                shifts={unpaidShifts}
                 rates={rates}
                 onRateChange={(staffId, rate) =>
                   setRates((current) => ({ ...current, [staffId]: rate }))
@@ -118,7 +106,7 @@ export default function AttendanceManagement() {
       <ConfirmDialog
         open={isConfirmPaymentOpen}
         title="Xác nhận thanh toán lương?"
-        message={`Xác nhận đã thanh toán ${formatCurrency(unpaidPayroll)} cho ${new Set(unpaidRecords.map((record) => record.staffId)).size} nhân viên? Các giờ công này sẽ được đánh dấu đã thanh toán và không cộng vào số dư tiếp theo.`}
+        message={`Xác nhận đã thanh toán ${formatCurrency(unpaidPayroll)} cho ${new Set(unpaidShifts.map((shift) => shift.staffId)).size} nhân viên? Các ca đã qua này sẽ được đánh dấu đã thanh toán và không cộng vào số dư tiếp theo.`}
         confirmText="Đã thanh toán"
         confirmVariant="green"
         confirmDisabled={unpaidPayroll <= 0}

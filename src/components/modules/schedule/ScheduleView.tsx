@@ -3,8 +3,8 @@
 import { FiClock, FiPlus } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/utils/classNames";
-import type { Shift } from "./attendance.types";
-import { dateKey, formatDate, SHIFT_TEMPLATES } from "./attendance.utils";
+import type { Shift } from "./staff-scheduling.types";
+import { dateKey, formatDate, SHIFT_TEMPLATES } from "./staff-scheduling.utils";
 import type { StaffMember } from "@/types/staff";
 
 export default function ScheduleView({

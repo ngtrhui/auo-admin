@@ -3,7 +3,7 @@
 import ListPageTitleToolbar from "@/components/list/ListPageTitleToolbar";
 import WeekPicker from "./WeekPicker";
 
-export default function AttendanceListFilters({
+export default function ScheduleFilters({
   days,
   onPrevious,
   onNext,
@@ -21,7 +21,7 @@ export default function AttendanceListFilters({
 }) {
   return (
     <ListPageTitleToolbar
-      title="Quản lý chấm công"
+      title="Xếp lịch & tính lương"
       searchPlaceholder="Tìm tên hoặc mã nhân viên..."
       searchContainerClassName="w-full md:min-w-0 md:flex-1 md:max-lg:w-auto xl:w-64 xl:flex-none"
       containerClassName="xl:flex-row xl:flex-nowrap xl:items-center xl:justify-between"

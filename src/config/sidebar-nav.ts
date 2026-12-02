@@ -1,5 +1,5 @@
 import type { IconType } from 'react-icons';
-import { FiClock, FiDollarSign, FiPackage, FiUser } from "react-icons/fi";
+import { FiCalendar, FiDollarSign, FiPackage, FiUser } from "react-icons/fi";
 import { TbGridPattern } from "react-icons/tb";
 import { PiYarn } from "react-icons/pi";
 import { LuClipboardList } from "react-icons/lu";
@@ -80,10 +80,10 @@ export const MAIN_NAV_ITEMS: SidebarNavItem[] = [
     href: '/nhan-vien',
   },
   {
-    label: 'Chấm công',
-    icon: reactNavIcon(FiClock),
+    label: 'Xếp lịch & tính lương',
+    icon: reactNavIcon(FiCalendar),
     roles: ['ADMIN'],
-    href: '/cham-cong',
+    href: '/lich-lam-viec',
   },
   {
     label: 'Sản phẩm',

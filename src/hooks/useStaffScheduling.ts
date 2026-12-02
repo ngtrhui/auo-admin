@@ -4,20 +4,18 @@ import { useMemo, useState } from "react";
 import { INITIAL_STAFF } from "@/data/staff";
 import type { StaffMember } from "@/types/staff";
 import type {
-  AttendanceRecord,
-  AttendanceTab,
+  ManagementTab,
   PayrollPayment,
   Shift,
   ShiftDraft,
-} from "@/components/modules/attendance/attendance.types";
+} from "@/components/modules/schedule/staff-scheduling.types";
 import {
   dateKey,
   getWeekDays,
   getWeekOffsetForDate,
-  hoursWorked,
-  makeInitialAttendance,
   makeInitialShifts,
-} from "@/components/modules/attendance/attendance.utils";
+  shiftHours,
+} from "@/components/modules/schedule/staff-scheduling.utils";
 
 const hourlyRates: Record<number, number> = {
   124: 65000,
@@ -26,8 +24,8 @@ const hourlyRates: Record<number, number> = {
   120: 70000,
 };
 
-export function useAttendanceManagement() {
-  const [activeTab, setActiveTab] = useState<AttendanceTab>("schedule");
+export function useStaffScheduling() {
+  const [activeTab, setActiveTab] = useState<ManagementTab>("schedule");
   const [weekOffset, setWeekOffset] = useState(0);
   const [search, setSearch] = useState("");
   const activeStaff = useMemo(
@@ -41,16 +39,10 @@ export function useAttendanceManagement() {
   const [shifts, setShifts] = useState<Shift[]>(() =>
     makeInitialShifts(getWeekDays(0), activeStaff),
   );
-  const [records, setRecords] = useState<AttendanceRecord[]>(() =>
-    makeInitialAttendance(
-      makeInitialShifts(getWeekDays(0), activeStaff),
-      dateKey(new Date()),
-    ),
-  );
   const [rates, setRates] = useState<Record<number, number>>(hourlyRates);
   const [shiftDraft, setShiftDraft] = useState<ShiftDraft | null>(null);
   const [editingShiftId, setEditingShiftId] = useState<string | null>(null);
-  const [paidRecordIds, setPaidRecordIds] = useState<Set<string>>(
+  const [paidShiftIds, setPaidShiftIds] = useState<Set<string>>(
     () => new Set(),
   );
   const [paymentHistory, setPaymentHistory] = useState<PayrollPayment[]>([]);
@@ -63,19 +55,17 @@ export function useAttendanceManagement() {
   const weekShifts = shifts.filter(
     (shift) => shift.date >= weekStart && shift.date <= weekEnd,
   );
-  const unpaidRecords = records.filter(
-    (record) => record.checkOut && !paidRecordIds.has(record.id),
+  const unpaidShifts = shifts.filter(
+    (shift) => shift.date < today && !paidShiftIds.has(shift.id),
   );
-  const unpaidHours = unpaidRecords.reduce(
-    (sum, record) => sum + hoursWorked(record),
+  const unpaidHours = unpaidShifts.reduce(
+    (sum, shift) => sum + shiftHours(shift),
     0,
   );
-  const unpaidPayroll = unpaidRecords.reduce(
-    (sum, record) => sum + hoursWorked(record) * (rates[record.staffId] ?? 0),
+  const unpaidPayroll = unpaidShifts.reduce(
+    (sum, shift) => sum + shiftHours(shift) * (rates[shift.staffId] ?? 0),
     0,
   );
-  const todaysShifts = shifts.filter((shift) => shift.date === today);
-  const todaysRecords = records.filter((record) => record.date === today);
   const normalizedSearch = search.trim().toLocaleLowerCase("vi");
   const filteredStaff = activeStaff.filter((member) => {
     if (!normalizedSearch) return true;
@@ -163,31 +153,16 @@ export function useAttendanceManagement() {
     setShiftDraft(null);
   };
 
-  const saveAttendance = (
-    staffId: number,
-    checkIn: string,
-    checkOut: string | null,
-  ) => {
-    if (!checkIn || (checkOut && checkOut <= checkIn)) return;
-    const id = `${staffId}-${today}`;
-    const updatedRecord = { id, staffId, date: today, checkIn, checkOut };
-    setRecords((current) =>
-      current.some((record) => record.id === id)
-        ? current.map((record) => (record.id === id ? updatedRecord : record))
-        : [...current, updatedRecord],
-    );
-  };
-
   const confirmPayrollPayment = () => {
-    if (unpaidRecords.length === 0 || unpaidPayroll <= 0) return;
+    if (unpaidShifts.length === 0 || unpaidPayroll <= 0) return;
     const paidAt = new Date().toISOString();
     const lines = activeStaff
       .map((staff) => {
-        const staffRecords = unpaidRecords.filter(
-          (record) => record.staffId === staff.id,
+        const staffShifts = unpaidShifts.filter(
+          (shift) => shift.staffId === staff.id,
         );
-        const hours = staffRecords.reduce(
-          (sum, record) => sum + hoursWorked(record),
+        const hours = staffShifts.reduce(
+          (sum, shift) => sum + shiftHours(shift),
           0,
         );
         const hourlyRate = rates[staff.id] ?? 0;
@@ -201,20 +176,20 @@ export function useAttendanceManagement() {
         };
       })
       .filter((line) => line.hours > 0);
-    const recordDates = unpaidRecords.map((record) => record.date).sort();
+    const shiftDates = unpaidShifts.map((shift) => shift.date).sort();
     const payment: PayrollPayment = {
-      id: unpaidRecords.map((record) => record.id).sort().join("|"),
+      id: unpaidShifts.map((shift) => shift.id).sort().join("|"),
       paidAt,
       amount: unpaidPayroll,
       hours: unpaidHours,
       employeeCount: lines.length,
-      periodFrom: recordDates[0],
-      periodTo: recordDates[recordDates.length - 1],
+      periodFrom: shiftDates[0],
+      periodTo: shiftDates[shiftDates.length - 1],
       lines,
     };
-    setPaidRecordIds(
+    setPaidShiftIds(
       (current) =>
-        new Set([...current, ...unpaidRecords.map((record) => record.id)]),
+        new Set([...current, ...unpaidShifts.map((shift) => shift.id)]),
     );
     setPaymentHistory((current) => [payment, ...current]);
     setIsConfirmPaymentOpen(false);
@@ -224,9 +199,9 @@ export function useAttendanceManagement() {
     const rows = [
       ["Mã nhân viên", "Họ tên", "Giờ làm", "Lương theo giờ", "Thành tiền"],
       ...activeStaff.map((staff) => {
-        const hours = unpaidRecords
-          .filter((record) => record.staffId === staff.id)
-          .reduce((sum, record) => sum + hoursWorked(record), 0);
+        const hours = unpaidShifts
+          .filter((shift) => shift.staffId === staff.id)
+          .reduce((sum, shift) => sum + shiftHours(shift), 0);
         const rate = rates[staff.id] ?? 0;
         return [
           staff.employeeCode,
@@ -270,8 +245,6 @@ export function useAttendanceManagement() {
     setSearch,
     weekDays,
     weekShifts,
-    todaysShifts,
-    todaysRecords,
     filteredStaff,
     rates,
     setRates,
@@ -282,12 +255,11 @@ export function useAttendanceManagement() {
     paymentHistory,
     isConfirmPaymentOpen,
     setIsConfirmPaymentOpen,
-    unpaidRecords,
+    unpaidShifts,
     unpaidPayroll,
     openShiftEditor,
     saveShift,
     deleteShift,
-    saveAttendance,
     confirmPayrollPayment,
     exportPayroll,
     handleRefresh,

@@ -1,4 +1,4 @@
-import type { AttendanceRecord, Shift } from "./attendance.types";
+import type { Shift } from "./staff-scheduling.types";
 
 export const SHIFT_TEMPLATES = [
   { label: "Ca sáng", start: "09:00", end: "13:00" },
@@ -18,11 +18,10 @@ export function parseTime(value: string) {
   return hours * 60 + minutes;
 }
 
-export function hoursWorked(record: AttendanceRecord) {
-  if (!record.checkOut) return 0;
+export function shiftHours(shift: Pick<Shift, "start" | "end">) {
   return Math.max(
     0,
-    (parseTime(record.checkOut) - parseTime(record.checkIn)) / 60,
+    (parseTime(shift.end) - parseTime(shift.start)) / 60,
   );
 }
 
@@ -104,23 +103,3 @@ export function makeInitialShifts(
   });
 }
 
-export function makeInitialAttendance(
-  shifts: Shift[],
-  today: string,
-): AttendanceRecord[] {
-  return shifts
-    .filter((shift) => shift.date < today)
-    .map((shift, index) => {
-      const checkInMinutes = parseTime(shift.start) + (index % 4) * 3;
-      const checkOutMinutes = parseTime(shift.end) - (index % 3) * 5;
-      const toTime = (minutes: number) =>
-        `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-      return {
-        id: `${shift.staffId}-${shift.date}`,
-        staffId: shift.staffId,
-        date: shift.date,
-        checkIn: toTime(checkInMinutes),
-        checkOut: toTime(checkOutMinutes),
-      };
-    });
-}

@@ -3,7 +3,7 @@
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
 import { DatePickerField } from "@/components/ui/DatePickerField";
-import { dateKey } from "./attendance.utils";
+import { dateKey } from "./staff-scheduling.utils";
 
 export default function WeekPicker({
   days,

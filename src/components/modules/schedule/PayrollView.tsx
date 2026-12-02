@@ -5,17 +5,17 @@ import { FiCheck, FiDownload } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
 import Table, { type ColumnDef } from "@/components/ui/Table";
 import type { StaffMember } from "@/types/staff";
-import type { AttendanceRecord, PayrollPayment } from "./attendance.types";
+import type { PayrollPayment, Shift } from "./staff-scheduling.types";
 import {
   formatCurrency,
   formatDate,
   formatHours,
-  hoursWorked,
-} from "./attendance.utils";
+  shiftHours,
+} from "./staff-scheduling.utils";
 
 export default function PayrollView({
   staff,
-  records,
+  shifts,
   rates,
   onRateChange,
   onExport,
@@ -23,7 +23,7 @@ export default function PayrollView({
   paymentHistory,
 }: {
   staff: StaffMember[];
-  records: AttendanceRecord[];
+  shifts: Shift[];
   rates: Record<number, number>;
   onRateChange: (staffId: number, rate: number) => void;
   onExport: () => void;
@@ -34,11 +34,11 @@ export default function PayrollView({
     null,
   );
   const rows = staff.map((member) => {
-    const memberRecords = records.filter(
-      (record) => record.staffId === member.id,
+    const memberShifts = shifts.filter(
+      (shift) => shift.staffId === member.id,
     );
-    const hours = memberRecords.reduce(
-      (sum, record) => sum + hoursWorked(record),
+    const hours = memberShifts.reduce(
+      (sum, shift) => sum + shiftHours(shift),
       0,
     );
     const rate = rates[member.id] ?? 0;
@@ -58,7 +58,7 @@ export default function PayrollView({
     },
     {
       key: "hours",
-      label: <span className="block w-full text-right">Giờ công</span>,
+      label: <span className="block w-full text-right">Giờ theo lịch</span>,
       align: "right",
       render: ({ hours }) => `${formatHours(hours)} giờ`,
     },
@@ -131,7 +131,7 @@ export default function PayrollView({
     },
     {
       key: "hours",
-      label: <span className="block w-full text-right">Giờ công</span>,
+      label: <span className="block w-full text-right">Giờ theo lịch</span>,
       align: "right",
       render: ({ hours }) => `${formatHours(hours)} giờ`,
     },
@@ -177,7 +177,7 @@ export default function PayrollView({
     },
     {
       key: "hours",
-      label: <span className="block w-full text-right">Giờ công</span>,
+      label: <span className="block w-full text-right">Giờ theo lịch</span>,
       align: "right",
       render: ({ hours }) => `${formatHours(hours)} giờ`,
     },
@@ -209,7 +209,7 @@ export default function PayrollView({
             Lương tích lũy chưa thanh toán
           </h2>
           <p className="mt-1 text-sm text-gray">
-            Tổng giờ công hoàn tất được cộng dồn đến khi xác nhận thanh toán.
+            Tổng giờ trong các ca đã qua được cộng dồn đến khi xác nhận thanh toán.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -3,8 +3,8 @@
 import { FiTrash2, FiX } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
 import type { StaffMember } from "@/types/staff";
-import type { ShiftDraft } from "./attendance.types";
-import { SHIFT_TEMPLATES } from "./attendance.utils";
+import type { ShiftDraft } from "./staff-scheduling.types";
+import { SHIFT_TEMPLATES } from "./staff-scheduling.utils";
 
 export default function ShiftEditor({
   draft,
