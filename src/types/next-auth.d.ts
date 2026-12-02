@@ -7,6 +7,7 @@ declare module "next-auth" {
         user: {
             accountId: string;
             email: string;
+            phone: string;
             role: UserRole;
             name: string;
             avatar: string;
@@ -27,6 +28,7 @@ declare module "next-auth" {
         id?: string;
         name?: string | null;
         email?: string | null;
+        phone?: string | null;
         image?: string | null;
         user?: {
             id: string;
@@ -49,6 +51,7 @@ declare module "next-auth/jwt" {
         user: {
             accountId: string;
             email: string;
+            phone: string;
             role: UserRole;
             name: string;
             avatar: string;

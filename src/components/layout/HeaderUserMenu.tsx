@@ -3,22 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
-import { FaRegUser } from "react-icons/fa6";
-import { HiOutlineLogout } from "react-icons/hi";
+import { useSession } from "next-auth/react";
+import { HiOutlinePower, HiOutlineUser } from "react-icons/hi2";
 import Dropdown from "@/components/ui/Dropdown";
 import { showToast } from "@/components/ui/Toaster";
-import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { Button } from "@/components/ui/Button";
+import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { isNavItemActive } from "@/config/sidebar-nav";
-import { unregisterWebPush } from '@/lib/web-push/unsubscribe';
+import { signOutToLogin } from "@/lib/sign-out";
+import { unregisterWebPush } from "@/lib/web-push/unsubscribe";
 import { cn } from "@/utils/classNames";
+import { getInitials } from "@/utils/helper";
 
 export function HeaderUserMenu() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
-  const displayName = user?.name?.trim() || user?.role || "ADMIN";
+  const displayName = user?.name?.trim() || user?.role || "Admin";
+  const phone = user?.phone?.trim() || "";
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const onSignOut = async () => {
@@ -32,8 +34,10 @@ export function HeaderUserMenu() {
         }),
         new Promise<void>((resolve) => setTimeout(resolve, 2000)),
       ]);
-      await signOut();
+      await signOutToLogin();
       showToast("success", "Đăng xuất thành công");
+    } catch {
+      showToast("error", "Đăng xuất thất bại. Vui lòng thử lại.");
     } finally {
       setIsSigningOut(false);
     }
@@ -46,66 +50,65 @@ export function HeaderUserMenu() {
       usePortal
       showArrow={false}
       ariaLabel="Tài khoản"
-      className="min-w-50"
-      trigger={({ arrow, triggerProps }) => (
+      className="w-64"
+      trigger={({ triggerProps }) => (
         <Button
           variant="transparent"
           size="sm"
-          className="h-auto gap-2.5 px-2 py-1.5 text-black hover:bg-primary-light/50 flex items-center"
-          rightIcon={arrow}
+          aria-label={displayName}
+          className="size-11 rounded-full p-0 text-black hover:bg-primary-light/50"
           disabled={isSigningOut}
           {...triggerProps}
         >
-          <div className="flex items-center gap-2">
-            <div className="relative size-9 shrink-0 overflow-hidden rounded-full border border-gray/15">
+          <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-light text-xs font-semibold text-primary">
+            {user?.avatar ? (
               <ImageWithFallback
-                src={user?.avatar || ""}
+                src={user.avatar}
                 alt={displayName}
                 width={36}
                 height={36}
                 className="size-full object-cover"
               />
-            </div>
-            <div className="hidden min-w-0 text-left sm:block">
-              <p className="truncate text-sm font-semibold leading-tight">
-                {displayName}
-              </p>
-              <p className="truncate text-xs text-gray">
-                {user?.role ?? "ADMIN"}
-              </p>
-            </div>
+            ) : (
+              <span>{getInitials(displayName)}</span>
+            )}
           </div>
         </Button>
       )}
     >
-      <div className="flex w-full flex-col divide-y divide-gray/15">
+      <div className="flex w-full flex-col py-1">
+        <div className="px-3 py-2">
+          <p className="truncate text-sm font-semibold text-black">
+            {displayName}
+          </p>
+          {phone ? <p className="truncate text-xs text-gray">{phone}</p> : null}
+        </div>
+        <div className="my-1 border-t border-gray/15" />
         <Link
-          href="/profile"
+          href="/ho-so"
           role="menuitem"
           aria-disabled={isSigningOut}
           tabIndex={isSigningOut ? -1 : undefined}
           className={cn(
-            "flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-black transition-colors hover:bg-primary-light/50",
-            isNavItemActive(pathname, "/profile") &&
-              "bg-primary-light/50 font-semibold text-primary",
+            "mx-1 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-black transition-colors hover:bg-black/5",
+            isNavItemActive(pathname, "/profile") && "bg-black/5",
             isSigningOut && "pointer-events-none opacity-50",
           )}
         >
-          <FaRegUser className="size-4 shrink-0" />
+          <HiOutlineUser className="size-4 shrink-0 text-gray" />
           Hồ sơ
         </Link>
-        <Button
+        <div className="my-1 border-t border-gray/15" />
+        <button
           type="button"
-          variant="transparent"
-          fullWidth
+          role="menuitem"
           disabled={isSigningOut}
-          loading={isSigningOut}
-          className="justify-start rounded-none font-semibold text-coral hover:bg-coral/10 hover:text-coral/80 disabled:opacity-60"
+          className="mx-1 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm text-black transition-colors hover:bg-black/5 disabled:opacity-50 cursor-pointer"
           onClick={() => void onSignOut()}
-          leftIcon={<HiOutlineLogout className="size-4 shrink-0" aria-hidden />}
         >
-          Đăng xuất
-        </Button>
+          <HiOutlinePower className="size-4 shrink-0 text-gray" />
+          {isSigningOut ? "Đang đăng xuất" : "Đăng xuất"}
+        </button>
       </div>
     </Dropdown>
   );

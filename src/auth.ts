@@ -170,6 +170,7 @@ export const authOptions: NextAuthOptions = {
                     profileId: String(user.profileId ?? user.idUser),
                     accountId: String(user.idUser),
                     email: user.email,
+                    phone: user.phone ?? "",
                     role: normalizedRole as UserRole,
                     name: user.fullName,
                     avatar: user.avatar ?? "",
@@ -194,6 +195,7 @@ export const authOptions: NextAuthOptions = {
                 const authUser = user as typeof user & {
                     accountId: string;
                     email?: string | null;
+                    phone?: string | null;
                     role: UserRole;
                     name?: string | null;
                     avatar?: string;
@@ -206,6 +208,7 @@ export const authOptions: NextAuthOptions = {
                 token.user = {
                     accountId: authUser.accountId,
                     email: authUser.email ?? "",
+                    phone: authUser.phone ?? "",
                     role: authUser.role,
                     name: authUser.name ?? "",
                     avatar: authUser.avatar ?? "",
